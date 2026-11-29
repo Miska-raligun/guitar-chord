@@ -34,10 +34,11 @@ export default function ArpeggioPlayer({
           <button
             key={id}
             onClick={() => onPatternChange(id)}
-            className={`flex flex-col items-center py-2.5 px-2 rounded-lg text-xs font-medium transition-colors leading-tight ${
+            aria-pressed={pattern === id}
+            className={`flex flex-col items-center py-2.5 px-2 rounded-xl text-xs font-medium leading-tight border ${
               pattern === id
-                ? 'bg-amber-500 text-zinc-950'
-                : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                ? 'border-transparent bg-gradient-to-b from-amber-400 to-amber-600 text-zinc-950 shadow-glow-sm'
+                : 'border-white/[0.06] bg-zinc-900/80 text-zinc-300 hover:border-white/15 hover:text-white'
             }`}
           >
             <span className="font-mono font-bold text-[11px]">{title}</span>
@@ -49,10 +50,11 @@ export default function ArpeggioPlayer({
       {/* 自定义节奏型独占一行 */}
       <button
         onClick={() => onPatternChange('custom')}
-        className={`w-full py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-2 ${
+        aria-pressed={pattern === 'custom'}
+        className={`w-full py-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-2 border ${
           pattern === 'custom'
-            ? 'bg-amber-500 text-zinc-950'
-            : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700 border border-dashed border-zinc-700'
+            ? 'border-transparent bg-gradient-to-b from-amber-400 to-amber-600 text-zinc-950 shadow-glow-sm'
+            : 'border-dashed border-white/15 text-zinc-300 hover:border-white/30 hover:text-white'
         }`}
       >
         <span>自定义节奏型</span>
@@ -65,15 +67,15 @@ export default function ArpeggioPlayer({
           onChange={e => onBpmChange(Number(e.target.value))}
           className="flex-1 accent-amber-500"
         />
-        <span className="text-xs text-zinc-400 w-14">{bpm} BPM</span>
+        <span className="text-xs text-zinc-300 w-16 text-right tabular-nums">{bpm} BPM</span>
       </div>
 
       <button
         onClick={() => isPlaying ? onStop() : onPlay(position, pattern, bpm)}
-        className={`w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 ${
+        className={`w-full h-12 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 ${
           isPlaying
-            ? 'bg-zinc-800 text-zinc-300 border border-zinc-700 hover:bg-zinc-700'
-            : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
+            ? 'bg-zinc-800 text-zinc-100 border border-amber-500/40 shadow-glow-sm'
+            : 'btn-primary'
         }`}
       >
         {isPlaying

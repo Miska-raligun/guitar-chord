@@ -51,9 +51,8 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-zinc-950 text-zinc-100 flex flex-col">
-      <Header />
-      <TabBar active={tab} onChange={changeTab} />
+    <div className="h-[100dvh] overflow-hidden text-zinc-100 flex flex-col">
+      <Header tab={tab} onTabChange={changeTab} />
       <main className="flex-1 overflow-y-auto scrollbar-none">
         <div className={cls('recognize')}>
           <ErrorBoundary label="识别"><RecognizeTab /></ErrorBoundary>
@@ -69,6 +68,7 @@ export default function App() {
           <ErrorBoundary label="编曲台"><ComposeTab /></ErrorBoundary>
         </div>
       </main>
+      <TabBar variant="bottom" active={tab} onChange={changeTab} />
       {showIntro && <Onboarding onClose={() => setShowIntro(false)} />}
     </div>
   )

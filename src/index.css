@@ -8,6 +8,11 @@
   }
   body {
     @apply bg-zinc-950 text-zinc-100;
+    /* 舞台灯光：两束柔和的彩色光晕 */
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, rgba(217, 70, 239, 0.13), transparent 60%),
+      radial-gradient(50rem 28rem at -20% 0%, rgba(255, 107, 31, 0.14), transparent 60%);
+    background-attachment: fixed;
     font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -21,7 +26,65 @@
   input[type='range'] { accent-color: theme('colors.amber.500'); }
 }
 
+@layer components {
+  /* 主操作：橙→紫红渐变 + 光晕 */
+  .btn-primary {
+    @apply bg-gradient-to-r from-amber-500 to-fuchsia-500 text-white shadow-glow;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* 毛玻璃面板 */
+  .glass {
+    @apply bg-zinc-900/70 backdrop-blur-xl border border-white/[0.06];
+  }
+  .text-gradient {
+    @apply bg-gradient-to-r from-amber-400 via-orange-400 to-fuchsia-400 bg-clip-text text-transparent;
+  }
+
+  /* 分段选择器 */
+  .seg {
+    @apply inline-flex shrink-0 items-center gap-0.5 rounded-xl bg-zinc-900/80 border border-white/[0.06] p-0.5;
+  }
+  .seg-item {
+    @apply px-2.5 h-8 rounded-[10px] text-xs font-medium text-zinc-400 hover:text-zinc-100 whitespace-nowrap;
+  }
+  .seg-item-active {
+    @apply bg-gradient-to-b from-amber-400 to-amber-600 text-zinc-950 shadow-glow-sm hover:text-zinc-950;
+  }
+
+  /* 工具栏图标按钮 */
+  .tool-btn {
+    @apply inline-flex items-center justify-center gap-1.5 h-9 min-w-9 px-2.5 rounded-xl text-xs font-medium
+           bg-zinc-900/80 border border-white/[0.06] text-zinc-300 hover:text-white hover:border-white/15
+           disabled:opacity-30 disabled:pointer-events-none whitespace-nowrap;
+  }
+  .tool-btn-on {
+    @apply border-amber-500/50 bg-amber-500/15 text-amber-300;
+  }
+
+  /* 菜单项 */
+  .menu-item {
+    @apply flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-zinc-200 hover:bg-white/[0.06];
+  }
+  .menu-label {
+    @apply px-2.5 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500;
+  }
+}
+
+/* 和弦图（react-chords 内联了 #444 灰色，在深色背景上几乎看不清） */
+.chord-diagram svg path[stroke='#444'] { stroke: #8c8ca6; }
+.chord-diagram svg text[fill='#444'] { fill: #8c8ca6; }
+.chord-diagram svg circle[fill='#444'] {
+  fill: #ff6b1f;
+  stroke: #ff8c42;
+  filter: drop-shadow(0 0 1.5px rgba(255, 107, 31, 0.8));
+}
+.chord-diagram svg circle[fill='transparent'] { stroke: #b4b4c8; }
+.chord-diagram svg [fill='#555'] { fill: #ff8c42; }
+
 @layer utilities {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
   .scrollbar-none {
     scrollbar-width: none;
   }
@@ -53,3 +116,18 @@
 .tone-panel-enter {
   animation: panelEnter 0.25s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
+
+@keyframes popoverEnter {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.popover-enter {
+  animation: popoverEnter 0.14s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* 播放中的均衡器跳动条 */
+@keyframes eqBar {
+  0%, 100% { height: 25%; }
+  50%      { height: 100%; }
+}
+.eq-bar { height: 25%; animation: eqBar 0.7s ease-in-out infinite; }

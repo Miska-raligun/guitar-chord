@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, type ReactNode } from 'react'
 import { encodeShareUrl } from '../../utils/shareUrl'
 import { exportMidi } from '../../utils/midiExport'
 import { downloadWav } from '../../utils/audioExport'
@@ -6,7 +6,11 @@ import { renderTab } from '../../utils/tabExport'
 import { readMidiFile } from '../../utils/midiImport'
 import { ROOTS } from '../../utils/dbUtils'
 import { useChordDb } from '../../hooks/useChordDb'
-import { IconShare, IconMetronome, IconMidi } from '../ui/icons'
+import {
+  IconShare, IconMetronome, IconMidi, IconUndo, IconRedo, IconMore, IconTarget,
+  IconMinus, IconPlus, IconFileText, IconWave, IconUpload, IconChevronDown,
+} from '../ui/icons'
+import Popover from '../ui/Popover'
 import TabViewModal from './TabViewModal'
 import type { SequencerState, TimeSig, ChordSlot, MelodyNote } from '../../types/audio'
 import type { useMetronome } from '../../hooks/useMetronome'
@@ -50,15 +54,23 @@ interface Props {
   rampOn: boolean
   onRampChange: (on: boolean) => void
   onImportMidi: (r: { bpm: number; timeSig: TimeSig; chords: ChordSlot[]; melody: (MelodyNote | null)[][] }) => void
+  /** 工具栏右侧的主要操作（AI / 保存 / 曲库） */
+  actions?: ReactNode
 }
 
 export default function ControlBar({
   state, setBpm, setPattern, setKeyRoot, setTimeSig, setNoteDuration, setCapo,
   transpose, metronome, canUndo, canRedo, onUndo, onRedo,
-  countIn, onCountInChange, loopRange, onLoopRangeChange, rampOn, onRampChange, onImportMidi,
+  countIn, onCountInChange, loopRange, onLoopRangeChange, rampOn, onRampChange, onImportMidi, actions,
 }: Props) {
   const { bpm, pattern, keyRoot, timeSig, noteDuration, capo } = state
-  const [shareCopied, setShareCopied] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  function showToast(msg: string) {
+    setToast(msg)
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(null), 2000)
+  }
   const [tabText, setTabText] = useState<string | null>(null)
   const [wavBusy, setWavBusy] = useState(false)
   const { getChordEntry } = useChordDb()
@@ -71,6 +83,7 @@ export default function ControlBar({
 
   async function handleWav() {
     setWavBusy(true)
+    showToast('正在渲染 WAV…')
     // 让按钮先渲染出"导出中"，再跑同步的离线渲染
     await new Promise(r => setTimeout(r, 30))
     try {
@@ -140,10 +153,10 @@ export default function ControlBar({
 
   function handleShare() {
     const url = encodeShareUrl(state)
-    navigator.clipboard.writeText(url).then(() => {
-      setShareCopied(true)
-      setTimeout(() => setShareCopied(false), 2000)
-    })
+    navigator.clipboard.writeText(url).then(
+      () => showToast('分享链接已复制'),
+      () => showToast('复制失败，请检查剪贴板权限'),
+    )
   }
 
   function handleMidi() {
@@ -153,171 +166,214 @@ export default function ControlBar({
     })
   }
 
+  function stepBpm(delta: number) {
+    setBpm(Math.max(40, Math.min(200, bpm + delta)))
+  }
+
+  const practiceCount = (countIn ? 1 : 0) + (rampOn ? 1 : 0) + (loopRange ? 1 : 0)
+  const selectCls = 'appearance-none bg-transparent text-zinc-100 text-xs font-semibold outline-none cursor-pointer [&>option]:bg-zinc-900'
+
   return (
     <>
-      {/* ── Control bar ── */}
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-zinc-900 border-b border-zinc-800 flex-wrap">
-        {/* Key */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium">调</span>
-          <select
-            value={keyRoot}
-            onChange={e => setKeyRoot(Number(e.target.value))}
-            className="bg-zinc-800 text-zinc-200 text-xs rounded-md px-2 py-1.5 border border-zinc-700 outline-none focus:border-amber-500"
-          >
-            {ROOTS.map((r, i) => <option key={r} value={i}>{r}</option>)}
-          </select>
-        </div>
+      <div className="relative z-20 glass border-x-0 border-t-0 px-3 md:px-4 py-2.5 space-y-2">
+        {/* ── 设置区：调 / 变调夹 / 速度 / 节拍器 / 节奏型 / 拍号 / 时值（窄屏自动换行） ── */}
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="tool-btn gap-1 shrink-0">
+            <span className="text-zinc-500">调</span>
+            <select value={keyRoot} onChange={e => setKeyRoot(Number(e.target.value))} aria-label="调" className={selectCls}>
+              {ROOTS.map((r, i) => <option key={r} value={i}>{r}</option>)}
+            </select>
+          </label>
 
-        {/* Capo */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium">CAPO</span>
-          <select
-            value={capo}
-            onChange={e => setCapo(Number(e.target.value))}
-            aria-label="变调夹品位"
-            className="bg-zinc-800 text-zinc-200 text-xs rounded-md px-2 py-1.5 border border-zinc-700 outline-none focus:border-amber-500"
-          >
-            {Array.from({ length: 8 }, (_, i) => (
-              <option key={i} value={i}>{i === 0 ? '无' : `${i}品`}</option>
-            ))}
-          </select>
-        </div>
+          <label className="tool-btn gap-1 shrink-0">
+            <span className="text-zinc-500">Capo</span>
+            <select value={capo} onChange={e => setCapo(Number(e.target.value))} aria-label="变调夹品位" className={selectCls}>
+              {Array.from({ length: 8 }, (_, i) => (
+                <option key={i} value={i}>{i === 0 ? '无' : `${i}品`}</option>
+              ))}
+            </select>
+          </label>
 
-        {/* Pattern */}
-        <div className="flex items-center gap-1">
-          {PATTERNS.map(p => (
+          <div className="seg">
+            <button onClick={() => stepBpm(-1)} aria-label="减慢" className="seg-item px-2"><IconMinus className="w-3.5 h-3.5" /></button>
+            <label className="flex items-baseline gap-1 px-1">
+              <input
+                type="number" min={40} max={200} value={bpmInput}
+                onChange={e => setBpmInput(e.target.value)}
+                onBlur={commitBpm}
+                onKeyDown={e => { if (e.key === 'Enter') commitBpm() }}
+                aria-label="BPM"
+                className="w-9 bg-transparent text-center text-sm font-bold tabular-nums text-zinc-100 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              />
+              <span className="hidden sm:inline text-[10px] font-semibold text-zinc-500">BPM</span>
+            </label>
+            <button onClick={() => stepBpm(1)} aria-label="加快" className="seg-item px-2"><IconPlus className="w-3.5 h-3.5" /></button>
             <button
-              key={p.id}
-              onClick={() => setPattern(p.id)}
-              className={`px-2.5 py-2 rounded-md text-xs font-medium ${
-                pattern === p.id ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-              }`}
-            >{p.label}</button>
-          ))}
-        </div>
-
-        {/* Time signature */}
-        <div className="flex items-center gap-1">
-          {(['4/4', '3/4', '6/8', '2/4'] as const).map(ts => (
-            <button
-              key={ts}
-              onClick={() => setTimeSig(ts)}
-              className={`px-2 py-2 rounded-md text-xs font-mono font-medium ${
-                timeSig === ts ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-              }`}
-            >{ts}</button>
-          ))}
-        </div>
-
-        {/* Note duration */}
-        <div className="flex items-center gap-1">
-          {NOTE_DURATIONS.map(({ d, label, title }) => (
-            <button
-              key={d}
-              onClick={() => setNoteDuration(d)}
-              title={title}
-              className={`px-2 py-2 rounded-md text-xs font-medium ${
-                noteDuration === d ? 'bg-amber-500 text-zinc-950' : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-              }`}
-            >{label}</button>
-          ))}
-        </div>
-
-        {/* BPM */}
-        <div className="flex items-center gap-1.5 ml-auto">
-          <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium">BPM</span>
-          <input
-            type="number" min={40} max={200} value={bpmInput}
-            onChange={e => setBpmInput(e.target.value)}
-            onBlur={commitBpm}
-            onKeyDown={e => { if (e.key === 'Enter') commitBpm() }}
-            className="w-14 bg-zinc-800 text-zinc-200 text-xs rounded-md px-2 py-1.5 border border-zinc-700 outline-none text-center focus:border-amber-500"
-          />
-          <button
-            onClick={handleTap}
-            title="连续点击测速"
-            className="px-2 py-1.5 rounded-md bg-zinc-800 text-zinc-400 text-[10px] font-bold tracking-wider hover:bg-zinc-700 hover:text-amber-400 active:bg-amber-500 active:text-zinc-950"
-          >TAP</button>
-        </div>
-      </div>
-
-      {/* ── Transpose + Tools ──
-           Mobile: two stacked rows
-           PC (md+): single row, tools pushed to the right            */}
-      <div className="flex flex-col md:flex-row md:items-center gap-1.5 md:gap-2 px-4 py-2 bg-zinc-900 border-b border-zinc-800">
-        {/* Transpose */}
-        <div className="flex items-center gap-1 flex-wrap">
-          <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium mr-0.5">移调</span>
-          {[-5, -4, -3, -2, -1, +1, +2, +3, +4, +5].map(n => (
-            <button
-              key={n}
-              onClick={() => transpose(n)}
-              title={`移调 ${n > 0 ? '+' : ''}${n} 半音`}
-              className="w-6 h-6 flex items-center justify-center rounded text-[10px] font-mono bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200"
-            >{n > 0 ? `+${n}` : n}</button>
-          ))}
-        </div>
-
-        {/* Tools */}
-        <div className="flex items-center gap-1.5 md:ml-auto">
-          {/* Undo / Redo */}
-          <button
-            onClick={onUndo}
-            disabled={!canUndo}
-            title="撤销 (Ctrl+Z)"
-            className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-xs hover:text-zinc-200 hover:bg-zinc-700 disabled:opacity-30 disabled:hover:bg-zinc-800 disabled:hover:text-zinc-400"
-          >
-            ↩ 撤销
-          </button>
-          <button
-            onClick={onRedo}
-            disabled={!canRedo}
-            title="重做 (Ctrl+Shift+Z)"
-            className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-xs hover:text-zinc-200 hover:bg-zinc-700 disabled:opacity-30 disabled:hover:bg-zinc-800 disabled:hover:text-zinc-400"
-          >
-            ↪ 重做
-          </button>
+              onClick={handleTap}
+              title="连续点击测速"
+              className="seg-item px-2 text-[10px] font-bold tracking-wider active:bg-amber-500 active:text-zinc-950"
+            >TAP</button>
+          </div>
 
           <button
             onClick={() => metronome.toggle(bpm, TS_BEATS[timeSig] ?? 4)}
             title="节拍器"
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium ${
-              metronome.isRunning
-                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-            }`}
+            aria-pressed={metronome.isRunning}
+            className={`tool-btn shrink-0 ${metronome.isRunning ? 'tool-btn-on' : ''}`}
           >
-            <IconMetronome className={`w-3.5 h-3.5 ${metronome.isRunning ? 'animate-pulse' : ''}`} />
-            <span>节拍器</span>
-            {metronome.isRunning && (
-              <span className="flex gap-[3px] ml-0.5">
+            <IconMetronome className="w-3.5 h-3.5" />
+            {metronome.isRunning ? (
+              <span className="flex gap-[3px]">
                 {Array.from({ length: metronome.beatsPerBar }, (_, i) => (
                   <span
                     key={i}
-                    className={`inline-block w-1.5 h-1.5 rounded-full transition-colors ${
-                      i === metronome.currentBeat ? 'bg-amber-400' : 'bg-zinc-600'
+                    className={`inline-block w-1.5 h-1.5 rounded-full ${
+                      i === metronome.currentBeat ? 'bg-amber-300 shadow-glow-sm' : 'bg-zinc-600'
                     }`}
                   />
                 ))}
               </span>
-            )}
+            ) : <span className="hidden sm:inline">节拍器</span>}
           </button>
 
-          <button
-            onClick={handleMidi}
-            title="导出 MIDI"
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-xs hover:text-zinc-200 hover:bg-zinc-700"
+          <div className="seg" role="radiogroup" aria-label="节奏型">
+            {PATTERNS.map(p => (
+              <button
+                key={p.id}
+                role="radio"
+                aria-checked={pattern === p.id}
+                onClick={() => setPattern(p.id)}
+                className={`seg-item ${pattern === p.id ? 'seg-item-active' : ''}`}
+              >{p.label}</button>
+            ))}
+          </div>
+
+          <div className="seg" role="radiogroup" aria-label="拍号">
+            {(['4/4', '3/4', '6/8', '2/4'] as const).map(ts => (
+              <button
+                key={ts}
+                role="radio"
+                aria-checked={timeSig === ts}
+                onClick={() => setTimeSig(ts)}
+                className={`seg-item px-2 font-mono ${timeSig === ts ? 'seg-item-active' : ''}`}
+              >{ts}</button>
+            ))}
+          </div>
+
+          <div className="seg" role="radiogroup" aria-label="旋律输入时值">
+            {NOTE_DURATIONS.map(({ d, label, title }) => (
+              <button
+                key={d}
+                role="radio"
+                aria-checked={noteDuration === d}
+                onClick={() => setNoteDuration(d)}
+                title={title}
+                className={`seg-item px-2 min-w-7 ${noteDuration === d ? 'seg-item-active' : ''}`}
+              >{label}</button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── 工具栏 ── */}
+        <div className="flex items-center gap-1.5">
+          <button onClick={onUndo} disabled={!canUndo} title="撤销 (Ctrl+Z)" aria-label="撤销" className="tool-btn px-0 w-9">
+            <IconUndo />
+          </button>
+          <button onClick={onRedo} disabled={!canRedo} title="重做 (Ctrl+Shift+Z)" aria-label="重做" className="tool-btn px-0 w-9">
+            <IconRedo />
+          </button>
+
+          <Popover
+            label="练习选项"
+            trigger={<>
+              <IconTarget className="w-3.5 h-3.5" />练习
+              {practiceCount > 0
+                ? <span className="grid place-items-center h-4 min-w-4 px-1 rounded-full bg-amber-500 text-[10px] font-bold text-zinc-950">{practiceCount}</span>
+                : <IconChevronDown className="w-3 h-3 text-zinc-500" />}
+            </>}
           >
-            <IconMidi className="w-3.5 h-3.5" />
-            MIDI
-          </button>
+            {() => (
+              <div className="p-1 space-y-1">
+                <div className="menu-label">练习辅助</div>
+                <ToggleRow
+                  on={countIn}
+                  onChange={onCountInChange}
+                  title="预备拍"
+                  desc="播放前先响一小节节拍器"
+                />
+                <ToggleRow
+                  on={rampOn}
+                  onChange={onRampChange}
+                  title="渐进加速"
+                  desc="从 70% 速度起步，每遍 +5%"
+                />
+                <ToggleRow
+                  on={!!loopRange}
+                  onChange={on => onLoopRangeChange(on ? { start: 1, end: Math.ceil(totalBars) } : null)}
+                  title="区间循环"
+                  desc="只循环指定的小节"
+                />
+                {loopRange && (
+                  <div className="flex items-center gap-2 px-2.5 pb-2 text-xs text-zinc-400">
+                    第
+                    <input
+                      type="number" min={1} max={64} value={loopRange.start}
+                      onChange={e => updateLoop('start', Number(e.target.value))}
+                      aria-label="循环起始小节"
+                      className="w-12 h-8 bg-zinc-950/60 text-zinc-100 rounded-lg border border-white/10 outline-none text-center focus:border-amber-500"
+                    />
+                    –
+                    <input
+                      type="number" min={1} max={64} value={loopRange.end}
+                      onChange={e => updateLoop('end', Number(e.target.value))}
+                      aria-label="循环结束小节"
+                      className="w-12 h-8 bg-zinc-950/60 text-zinc-100 rounded-lg border border-white/10 outline-none text-center focus:border-amber-500"
+                    />
+                    小节
+                  </div>
+                )}
+              </div>
+            )}
+          </Popover>
 
-          <button
-            onClick={() => fileRef.current?.click()}
-            title="导入 MIDI 文件的旋律"
-            className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-xs hover:text-zinc-200 hover:bg-zinc-700"
-          >导入</button>
+          <div className="flex-1" />
+
+          {actions}
+
+          <Popover label="更多" align="right" triggerClassName="tool-btn px-0 w-9" trigger={<IconMore />}>
+            {close => (
+              <div>
+                <div className="menu-label">移调（和弦与旋律一起）</div>
+                <div className="grid grid-cols-5 gap-1 px-1.5 pb-1.5">
+                  {[-5, -4, -3, -2, -1, +1, +2, +3, +4, +5].map(n => (
+                    <button
+                      key={n}
+                      onClick={() => transpose(n)}
+                      title={`移调 ${n > 0 ? '+' : ''}${n} 半音`}
+                      className="h-8 rounded-lg text-xs font-mono bg-white/[0.04] text-zinc-300 hover:bg-amber-500/20 hover:text-amber-300"
+                    >{n > 0 ? `+${n}` : n}</button>
+                  ))}
+                </div>
+                <div className="my-1 h-px bg-white/[0.06]" />
+                <div className="menu-label">导出与分享</div>
+                <button className="menu-item" onClick={() => { close(); handleShare() }}>
+                  <IconShare className="w-4 h-4 text-fuchsia-400" />复制分享链接
+                </button>
+                <button className="menu-item" onClick={() => { close(); handleTab() }}>
+                  <IconFileText className="w-4 h-4 text-zinc-400" />查看六线谱
+                </button>
+                <button className="menu-item" disabled={wavBusy} onClick={() => { close(); handleWav() }}>
+                  <IconWave className="w-4 h-4 text-zinc-400" />导出 WAV 音频
+                </button>
+                <button className="menu-item" onClick={() => { close(); handleMidi() }}>
+                  <IconMidi className="w-4 h-4 text-zinc-400" />导出 MIDI
+                </button>
+                <button className="menu-item" onClick={() => { close(); fileRef.current?.click() }}>
+                  <IconUpload className="w-4 h-4 text-zinc-400" />导入 MIDI 旋律
+                </button>
+              </div>
+            )}
+          </Popover>
           <input
             ref={fileRef}
             type="file"
@@ -326,91 +382,37 @@ export default function ControlBar({
             className="hidden"
             aria-hidden="true"
           />
-
-          <button
-            onClick={handleWav}
-            disabled={wavBusy}
-            title="导出为 WAV 音频"
-            className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-xs hover:text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
-          >{wavBusy ? '导出中…' : 'WAV'}</button>
-
-          <button
-            onClick={handleTab}
-            title="查看六线谱"
-            className="px-2.5 py-1 rounded-md bg-zinc-800 text-zinc-400 text-xs hover:text-zinc-200 hover:bg-zinc-700"
-          >六线谱</button>
-
-          <button
-            onClick={handleShare}
-            title="复制分享链接"
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium ${
-              shareCopied
-                ? 'bg-green-500/15 text-green-400 border border-green-500/30'
-                : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-            }`}
-          >
-            <IconShare className="w-3.5 h-3.5" />
-            {shareCopied ? '已复制！' : '分享'}
-          </button>
         </div>
       </div>
 
-      {/* ── 练习辅助行 ── */}
-      <div className="flex items-center gap-2 px-4 py-2 bg-zinc-900 border-b border-zinc-800 flex-wrap">
-        <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-medium">练习</span>
-
-        <button
-          onClick={() => onCountInChange(!countIn)}
-          title="播放前先给一小节节拍器预备拍"
-          className={`px-2.5 py-1 rounded-md text-xs font-medium ${
-            countIn
-              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-              : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-          }`}
-        >预备拍</button>
-
-        <button
-          onClick={() => onRampChange(!rampOn)}
-          title="从目标速度的 70% 起步，每循环一遍提速 5%，直到目标 BPM"
-          className={`px-2.5 py-1 rounded-md text-xs font-medium ${
-            rampOn
-              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-              : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-          }`}
-        >渐进加速</button>
-
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => onLoopRangeChange(loopRange ? null : { start: 1, end: Math.ceil(totalBars) })}
-            title="只循环指定的小节区间"
-            className={`px-2.5 py-1 rounded-md text-xs font-medium ${
-              loopRange
-                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-            }`}
-          >区间循环</button>
-          {loopRange && (
-            <span className="flex items-center gap-1 text-xs text-zinc-400">
-              <input
-                type="number" min={1} max={64} value={loopRange.start}
-                onChange={e => updateLoop('start', Number(e.target.value))}
-                aria-label="循环起始小节"
-                className="w-11 bg-zinc-800 text-zinc-200 text-xs rounded-md px-1 py-1 border border-zinc-700 outline-none text-center focus:border-amber-500"
-              />
-              –
-              <input
-                type="number" min={1} max={64} value={loopRange.end}
-                onChange={e => updateLoop('end', Number(e.target.value))}
-                aria-label="循环结束小节"
-                className="w-11 bg-zinc-800 text-zinc-200 text-xs rounded-md px-1 py-1 border border-zinc-700 outline-none text-center focus:border-amber-500"
-              />
-              <span className="text-zinc-600">小节</span>
-            </span>
-          )}
+      {toast && (
+        <div className="fixed inset-x-0 bottom-36 md:bottom-24 z-50 flex justify-center px-4 pointer-events-none">
+          <div role="status" className="popover-enter max-w-full rounded-full glass px-4 py-2 text-sm text-zinc-100 shadow-2xl shadow-black/60">
+            {toast}
+          </div>
         </div>
-      </div>
+      )}
 
       {tabText !== null && <TabViewModal text={tabText} onClose={() => setTabText(null)} />}
     </>
+  )
+}
+
+function ToggleRow({ on, onChange, title, desc }: { on: boolean; onChange: (on: boolean) => void; title: string; desc: string }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="menu-item justify-between"
+    >
+      <span>
+        <span className="block text-sm text-zinc-100">{title}</span>
+        <span className="block text-[11px] text-zinc-500">{desc}</span>
+      </span>
+      <span className={`relative h-5 w-9 shrink-0 rounded-full ${on ? 'bg-gradient-to-r from-amber-500 to-fuchsia-500' : 'bg-zinc-700'}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+      </span>
+    </button>
   )
 }

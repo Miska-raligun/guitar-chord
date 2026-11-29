@@ -5,35 +5,49 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
-      // Replace cold zinc with warm brown tones (photo-picker inspired)
+      // 舞台感深色：带一点蓝紫的墨色中性色
       colors: {
         zinc: {
-          50:  '#faf7f5',
-          100: '#f2ede8',
-          200: '#e2d9d2',
-          300: '#c8bab2',
-          400: '#9b8880',
-          500: '#6e5d55',
-          600: '#51433c',
-          700: '#362c26',
-          800: '#261e19',
-          900: '#1b1510',
-          950: '#11100d',
+          50:  '#f7f7fb',
+          100: '#ececf4',
+          200: '#d6d6e4',
+          300: '#b4b4c8',
+          400: '#8c8ca6',
+          500: '#64647e',
+          600: '#46465c',
+          700: '#303042',
+          800: '#20202e',
+          900: '#16161f',
+          950: '#0b0b12',
         },
-        // Warm coral / terra cotta replacing yellow amber
+        // 霓虹橙作为主强调色，搭配 fuchsia 做渐变
         amber: {
-          50:  '#fdf5f0',
-          100: '#fae7db',
-          200: '#f5ccb5',
-          300: '#eca885',
-          400: '#e07e52',
-          500: '#c5622f',
-          600: '#a34e24',
-          700: '#7e3b1a',
-          800: '#5a2a12',
-          900: '#371a0c',
-          950: '#1e0e06',
+          50:  '#fff6ed',
+          100: '#ffead3',
+          200: '#ffd0a5',
+          300: '#ffb070',
+          400: '#ff8c42',
+          500: '#ff6b1f',
+          600: '#ea540c',
+          700: '#c2410c',
+          800: '#9a3412',
+          900: '#7c2d12',
+          950: '#431407',
         },
+      },
+      boxShadow: {
+        glow:      '0 0 0 1px rgba(255,107,31,.35), 0 8px 30px -6px rgba(255,107,31,.55)',
+        'glow-sm': '0 0 16px -2px rgba(255,107,31,.55)',
+        'glow-fuchsia': '0 8px 30px -6px rgba(217,70,239,.5)',
+      },
+      keyframes: {
+        'ring-out': {
+          '0%':   { transform: 'scale(1)', opacity: '0.55' },
+          '100%': { transform: 'scale(1.9)', opacity: '0' },
+        },
+      },
+      animation: {
+        'ring-out': 'ring-out 1.8s cubic-bezier(0.2,0.6,0.3,1) infinite',
       },
     },
   },

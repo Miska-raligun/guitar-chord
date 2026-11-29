@@ -132,10 +132,10 @@ export default function ChordChangeTrainer({ list, onListChange, open, onOpenCha
   const unlimited = effectiveDuration === 0
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-zinc-700 bg-zinc-900/60 overflow-hidden">
+    <div className="w-full rounded-3xl glass overflow-hidden">
       <button
         onClick={() => onOpenChange(!open)}
-        className="w-full flex items-center justify-between px-4 py-3 text-sm text-zinc-300 hover:bg-zinc-800/60"
+        className="w-full flex items-center justify-between px-4 py-3.5 text-sm text-zinc-200 hover:bg-white/[0.03]"
       >
         <span className="font-medium">
           ⏱ 和弦转换练习

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 type IconProps = { className?: string }
 
 export function IconMic({ className = 'w-5 h-5' }: IconProps) {
@@ -198,4 +199,46 @@ export function IconSettings({ className = 'w-4 h-4' }: IconProps) {
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
     </svg>
   )
+}
+
+function Stroke({ className, children }: IconProps & { children: ReactNode }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  )
+}
+
+export function IconUndo({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></Stroke>
+}
+export function IconRedo({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></Stroke>
+}
+export function IconMore({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></Stroke>
+}
+export function IconTarget({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></Stroke>
+}
+export function IconTrash({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /></Stroke>
+}
+export function IconMinus({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M5 12h14" /></Stroke>
+}
+export function IconPlus({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M12 5v14M5 12h14" /></Stroke>
+}
+export function IconChevronDown({ className = 'w-3.5 h-3.5' }: IconProps) {
+  return <Stroke className={className}><path d="m6 9 6 6 6-6" /></Stroke>
+}
+export function IconFileText({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></Stroke>
+}
+export function IconWave({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0" /></Stroke>
+}
+export function IconBarRemove({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M9 12h6" /></Stroke>
 }

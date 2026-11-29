@@ -7,12 +7,13 @@ interface Props {
   activeString?: number | number[] | null
   strumFlash?: boolean
   lite?: boolean
+  size?: number
 }
 
 const STRING_X_OFFSETS = [0.135, 0.271, 0.407, 0.543, 0.679, 0.815]
 
-export default function ChordDiagram({ position, activeString, strumFlash, lite = false }: Props) {
-  const size = lite ? 120 : 180
+export default function ChordDiagram({ position, activeString, strumFlash, lite = false, size: sizeProp }: Props) {
+  const size = sizeProp ?? (lite ? 120 : 180)
 
   // 统一为数组，空数组 = 无高亮
   const activeStrings: number[] =
@@ -24,7 +25,7 @@ export default function ChordDiagram({ position, activeString, strumFlash, lite 
 
   return (
     <div
-      className={`relative inline-block rounded-lg transition-all duration-75 ${
+      className={`chord-diagram relative inline-block rounded-lg transition-all duration-75 ${
         strumFlash ? 'ring-2 ring-amber-400 ring-offset-1 ring-offset-zinc-950' : ''
       }`}
       style={{ width: size, height: size }}

@@ -13,7 +13,7 @@ import AiPanel from './AiPanel'
 import SaveNameModal from './SaveNameModal'
 import SavedList from './SavedList'
 import ControlBar, { TS_BEATS } from './ControlBar'
-import { IconPlay, IconStop, IconWand, IconSave, IconLibrary } from '../ui/icons'
+import { IconPlay, IconWand, IconSave, IconLibrary, IconTrash, IconBarRemove } from '../ui/icons'
 import type { AiComposition, ContinueFromState } from '../../hooks/useAiCompose'
 import type { SavedComposition } from '../../types/compose'
 import { setToneConfig, getToneConfig } from '../../audio/toneConfig'
@@ -194,38 +194,32 @@ export default function ComposeTab() {
         rampOn={rampOn}
         onRampChange={setRampOn}
         onImportMidi={r => loadComposition(r.chords, r.melody, { bpm: r.bpm, timeSig: r.timeSig })}
+        actions={<>
+          <button
+            onClick={openAiPanel}
+            title="AI 创作"
+            className={`tool-btn border-fuchsia-500/40 bg-gradient-to-r from-amber-500/15 to-fuchsia-500/20 text-fuchsia-200 hover:border-fuchsia-400/70 ${
+              aiLoading ? 'animate-pulse' : ''
+            }`}
+          >
+            <IconWand className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
+            <span className="max-w-24 truncate">{aiLoading ? (aiProgress || '生成中…') : aiResult ? 'AI 结果' : 'AI'}</span>
+          </button>
+          <button onClick={() => setPanel('save')} title="保存" aria-label="保存" className="tool-btn px-0 w-9 sm:w-auto sm:px-2.5">
+            <IconSave className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">保存</span>
+          </button>
+          <button onClick={() => setPanel('library')} title="曲库" aria-label="曲库" className="tool-btn relative px-0 w-9 sm:w-auto sm:px-2.5">
+            <IconLibrary className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">曲库</span>
+            {savedList.length > 0 && (
+              <span className="absolute -top-1 -right-1 grid place-items-center h-4 min-w-4 px-1 rounded-full bg-fuchsia-500 text-[9px] font-bold text-white">
+                {savedList.length}
+              </span>
+            )}
+          </button>
+        </>}
       />
-
-      {/* ── Action row (AI / Save / Library) ── */}
-      <div className="flex gap-2 px-4 py-2 bg-zinc-900 border-b border-zinc-800">
-        <button
-          onClick={openAiPanel}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md text-xs font-medium ${
-            aiLoading
-              ? 'bg-amber-500/15 text-amber-400 animate-pulse'
-              : aiResult
-              ? 'bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'
-              : 'bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700'
-          }`}
-        >
-          <IconWand className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
-          {aiLoading ? (aiProgress || '生成中...') : aiResult ? 'AI 结果' : 'AI 创作'}
-        </button>
-        <button
-          onClick={() => setPanel('save')}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md bg-zinc-800 text-zinc-400 text-xs font-medium hover:text-zinc-200 hover:bg-zinc-700"
-        >
-          <IconSave className="w-3.5 h-3.5" />
-          保存
-        </button>
-        <button
-          onClick={() => setPanel('library')}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-md bg-zinc-800 text-zinc-400 text-xs font-medium hover:text-zinc-200 hover:bg-zinc-700"
-        >
-          <IconLibrary className="w-3.5 h-3.5" />
-          曲库{savedList.length > 0 && <span className="ml-0.5 text-amber-400">({savedList.length})</span>}
-        </button>
-      </div>
 
       {/* ── Sequencer grid ── */}
       <div className="flex-1 overflow-y-auto scrollbar-none py-4">
@@ -254,29 +248,40 @@ export default function ComposeTab() {
       </div>
 
       {/* ── Play / Stop / Clear ── */}
-      <div className="flex gap-2 px-4 py-3.5 bg-zinc-900 border-t border-zinc-800">
+      <div className="flex items-center gap-2 px-3 md:px-4 py-3 glass border-x-0 border-b-0">
         <button
           onClick={isPlaying ? stop : play}
-          className={`flex-1 py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 ${
+          className={`flex-1 h-12 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 ${
             isPlaying
-              ? 'bg-zinc-800 text-zinc-300 border border-zinc-700 hover:bg-zinc-700'
-              : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
+              ? 'bg-zinc-800 text-zinc-100 border border-amber-500/40 shadow-glow-sm'
+              : 'btn-primary'
           }`}
         >
-          {isPlaying ? <><IconStop className="w-4 h-4" /> 停止</> : <><IconPlay className="w-4 h-4" /> 循环播放</>}
+          {isPlaying ? (
+            <>
+              <span className="flex items-end gap-[3px] h-4" aria-hidden="true">
+                {[0, 1, 2, 3].map(i => (
+                  <span key={i} className="eq-bar w-[3px] rounded-full bg-amber-400" style={{ animationDelay: `${i * 0.13}s` }} />
+                ))}
+              </span>
+              停止
+            </>
+          ) : <><IconPlay className="w-4 h-4" /> 循环播放</>}
         </button>
-        <button
-          onClick={clearAll}
-          className="px-3 py-3 rounded-xl bg-zinc-800 text-zinc-500 text-xs hover:bg-red-500/20 hover:text-red-400 border border-zinc-700 transition-colors"
-          title="清空所有编曲（可撤销）"
-        >清空</button>
         {state.melody.length > 1 && (
           <button
             onClick={removeLastBar}
-            className="px-3 py-3 rounded-xl bg-zinc-800 text-zinc-500 text-xs hover:bg-zinc-700 hover:text-zinc-300 border border-zinc-700"
+            className="grid place-items-center h-12 w-12 rounded-2xl glass text-zinc-400 hover:text-zinc-100"
             title="删除最后一节"
-          >−节</button>
+            aria-label="删除最后一节"
+          ><IconBarRemove className="w-5 h-5" /></button>
         )}
+        <button
+          onClick={clearAll}
+          className="grid place-items-center h-12 w-12 rounded-2xl glass text-zinc-400 hover:text-red-400 hover:border-red-500/40"
+          title="清空所有编曲（可撤销）"
+          aria-label="清空所有编曲"
+        ><IconTrash className="w-5 h-5" /></button>
       </div>
 
       {/* ── Panels ── */}

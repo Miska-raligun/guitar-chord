@@ -99,45 +99,56 @@ export default function BrowseTab() {
   }
 
   return (
-    <div className="flex flex-col gap-5 px-4 py-5">
-      <div>
-        <div className="text-xs text-zinc-500 uppercase tracking-wider mb-2">根音</div>
-        <RootSelector selected={selectedRoot} onChange={setSelectedRoot} />
-      </div>
+    <div className="mx-auto max-w-6xl grid gap-5 px-4 py-5 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:gap-8 md:py-8">
+      {/* 选择器 */}
+      <section className="space-y-5">
+        <div>
+          <div className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">根音</div>
+          <RootSelector selected={selectedRoot} onChange={setSelectedRoot} />
+        </div>
+        <div>
+          <div className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">和弦类型</div>
+          <SuffixSelector suffixes={suffixes} selected={selectedSuffix} onChange={setSelectedSuffix} />
+        </div>
+      </section>
 
-      <div>
-        <div className="text-xs text-zinc-500 uppercase tracking-wider mb-2">和弦类型</div>
-        <SuffixSelector suffixes={suffixes} selected={selectedSuffix} onChange={setSelectedSuffix} />
-      </div>
+      {/* 当前和弦主卡片：桌面端固定在右侧 */}
+      <section className="md:row-span-2 md:self-start md:sticky md:top-0">
+        <div className="relative overflow-hidden rounded-3xl glass px-5 py-6">
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-gradient-to-br from-amber-500/30 to-fuchsia-500/25 blur-3xl" />
+          {currentPosition ? (
+            <div className="relative flex flex-col items-center gap-4">
+              <ChordLabel root={selectedRoot} suffix={selectedSuffix} />
+              <ChordDiagram
+                position={currentPosition}
+                activeString={arpeggioState.activeString}
+                strumFlash={arpeggioState.isStrumBeat}
+                size={220}
+              />
+              <PositionSelector
+                total={positions.length}
+                current={safePositionIndex}
+                onChange={idx => { setPositionIndex(idx); stop() }}
+              />
+              <button
+                onClick={toggleTrainerChord}
+                className={`tool-btn rounded-full px-4 ${inTrainer ? 'tool-btn-on' : ''}`}
+              >
+                {inTrainer ? `✓ 已在练习中（${trainerList.length}）` : '＋ 加入换和弦练习'}
+              </button>
+            </div>
+          ) : (
+            <div className="relative text-center text-zinc-500 py-16 text-sm">
+              该和弦暂无指法数据
+            </div>
+          )}
+        </div>
+      </section>
 
-      {currentPosition ? (
-        <>
-          <div className="flex flex-col items-center gap-3 py-2">
-            <ChordLabel root={selectedRoot} suffix={selectedSuffix} />
-            <ChordDiagram
-              position={currentPosition}
-              activeString={arpeggioState.activeString}
-              strumFlash={arpeggioState.isStrumBeat}
-            />
-            <PositionSelector
-              total={positions.length}
-              current={safePositionIndex}
-              onChange={idx => { setPositionIndex(idx); stop() }}
-            />
-
-            <button
-              onClick={toggleTrainerChord}
-              className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                inTrainer
-                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                  : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-amber-400 border border-transparent'
-              }`}
-            >
-              {inTrainer ? `✓ 已在练习中（${trainerList.length}）` : '＋ 加入练习'}
-            </button>
-          </div>
-
-          <div className="bg-zinc-800/50 rounded-xl p-4 space-y-4">
+      {/* 播放与练习 */}
+      <section className="space-y-5 min-w-0">
+        {currentPosition && (
+          <div className="rounded-3xl glass p-4 space-y-4">
             <ArpeggioPlayer
               position={currentPosition}
               arpeggioState={{ ...arpeggioState, bpm: localBpm, pattern: localPattern }}
@@ -149,7 +160,7 @@ export default function BrowseTab() {
 
             {/* 自定义编辑器：仅在选中 custom 时展开 */}
             {localPattern === 'custom' && (
-              <div className="border-t border-zinc-700 pt-4">
+              <div className="border-t border-white/[0.06] pt-4">
                 <CustomPatternEditor
                   steps={customSteps}
                   timeSig={customTimeSig}
@@ -159,21 +170,17 @@ export default function BrowseTab() {
               </div>
             )}
           </div>
-        </>
-      ) : (
-        <div className="text-center text-zinc-600 py-8 text-sm">
-          该和弦暂无指法数据
-        </div>
-      )}
+        )}
 
-      <div className="flex justify-center">
-        <ChordChangeTrainer
-          list={trainerList}
-          onListChange={setTrainerList}
-          open={trainerOpen}
-          onOpenChange={setTrainerOpen}
-        />
-      </div>
+        <div className="flex justify-center">
+          <ChordChangeTrainer
+            list={trainerList}
+            onListChange={setTrainerList}
+            open={trainerOpen}
+            onOpenChange={setTrainerOpen}
+          />
+        </div>
+      </section>
     </div>
   )
 }

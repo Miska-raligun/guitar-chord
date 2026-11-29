@@ -29,24 +29,24 @@ export default function RecognizeTab() {
   }, [mode, stop])
 
   return (
-    <div className="flex flex-col items-center gap-6 px-4 py-6">
+    <div className="flex flex-col items-center gap-6 px-4 py-6 md:py-10">
       {/* 模式切换 */}
-      <div className="flex rounded-lg overflow-hidden border border-zinc-700 text-xs">
+      <div className="seg" role="tablist" aria-label="识别方式">
         <button
+          role="tab"
+          aria-selected={mode === 'mic'}
           onClick={() => setMode('mic')}
-          className={`px-4 py-1.5 transition-colors ${
-            mode === 'mic' ? 'bg-amber-500 text-zinc-950 font-semibold' : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
-          }`}
+          className={`seg-item px-4 ${mode === 'mic' ? 'seg-item-active' : ''}`}
         >
-          🎤 听音识别
+          听音识别
         </button>
         <button
+          role="tab"
+          aria-selected={mode === 'fretboard'}
           onClick={() => setMode('fretboard')}
-          className={`px-4 py-1.5 border-l border-zinc-700 transition-colors ${
-            mode === 'fretboard' ? 'bg-amber-500 text-zinc-950 font-semibold' : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
-          }`}
+          className={`seg-item px-4 ${mode === 'fretboard' ? 'seg-item-active' : ''}`}
         >
-          🎸 指板识别
+          指法图识别
         </button>
       </div>
 

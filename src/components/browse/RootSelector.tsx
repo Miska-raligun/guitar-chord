@@ -12,10 +12,11 @@ export default function RootSelector({ selected, onChange }: Props) {
         <button
           key={root}
           onClick={() => onChange(root)}
-          className={`py-2 rounded-lg text-sm font-medium transition-colors ${
+          aria-pressed={selected === root}
+          className={`h-10 rounded-xl text-sm font-semibold border ${
             selected === root
-              ? 'bg-amber-500 text-zinc-950'
-              : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+              ? 'border-transparent bg-gradient-to-b from-amber-400 to-amber-600 text-zinc-950 shadow-glow-sm'
+              : 'border-white/[0.06] bg-zinc-900/80 text-zinc-300 hover:text-white hover:border-white/15'
           }`}
         >
           {root}
