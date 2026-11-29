@@ -147,7 +147,10 @@ export default function ControlBar({
   }
 
   function handleMidi() {
-    exportMidi({ bpm: state.bpm, timeSig: state.timeSig, chords: state.chords, melody: state.melody, capo: state.capo })
+    exportMidi({
+      bpm: state.bpm, pattern: state.pattern, timeSig: state.timeSig, capo: state.capo,
+      chords: state.chords, melody: state.melody, getPosition: positionOf,
+    })
   }
 
   return (
