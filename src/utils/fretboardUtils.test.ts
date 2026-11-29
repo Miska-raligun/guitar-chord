@@ -5,8 +5,8 @@ const nums = (key: number, scale?: Parameters<typeof getNoteInfo>[2]) =>
   Array.from({ length: 12 }, (_, i) => getNoteInfo((key + i) % 12, key, scale).num)
 
 describe('getNoteInfo 级数命名', () => {
-  it('调外音用惯用写法 ♭2 ♭3 ♯4 ♭6 ♭7，而不是一律升号', () => {
-    expect(nums(0)).toEqual(['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'])
+  it('调外音：只有 Do、Fa 用升号（♯1 ♯4），其余用降号（♭3 ♭6 ♭7）', () => {
+    expect(nums(0)).toEqual(['1', '♯1', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'])
   })
 
   it('C 调里的 Ab 是 ♭La（♭6），不是 ♯Sol', () => {

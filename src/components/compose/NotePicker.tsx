@@ -4,7 +4,7 @@ import { ROOTS } from '../../utils/dbUtils'
 import FretboardNotePicker from './FretboardNotePicker'
 import { CHROMATIC_NUMS, CHROMATIC_SOLFEGE } from '../../utils/fretboardUtils'
 
-// 级数写法与指板页统一（♭2 ♭3 ♯4 ♭6 ♭7）
+// 级数写法与指板页统一（♯1 ♭3 ♯4 ♭6 ♭7）
 const SOLFEGE = CHROMATIC_NUMS
 const SOLFEGE_NAME = CHROMATIC_SOLFEGE
 

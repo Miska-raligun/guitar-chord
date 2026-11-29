@@ -19,10 +19,11 @@ export const SINGLE_DOTS = new Set([3, 5, 7, 9, 15, 17, 19, 21])
 export const DOUBLE_DOTS = new Set([12, 24])
 
 // ─── 级数命名 ─────────────────────────────────────────────────
-// 调外音的惯用写法：♭2 ♭3 ♯4 ♭6 ♭7（与流行/爵士和声里 ♭III、♭VI、♭VII 等借用和弦一致），
-// 而不是一律写成升号（♯2 ♯5 ♯6 这类写法会把小调、布鲁斯里的 ♭3、♭7 拼错）。
-export const CHROMATIC_NUMS    = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7']
-export const CHROMATIC_SOLFEGE = ['Do', '♭Re', 'Re', '♭Mi', 'Mi', 'Fa', '♯Fa', 'Sol', '♭La', 'La', '♭Si', 'Si']
+// 调外音写法：♯1 ♭3 ♯4 ♭6 ♭7 —— 即黑键最常见的名字（C 调下 C♯ E♭ F♯ A♭ B♭），
+// 与 app 里根音按钮的写法一致。只有 Do、Fa 用升号，其余用降号；
+// 一律写成升号（♯2 ♯5 ♯6）会把小调、布鲁斯里的 ♭3、♭6、♭7 拼错。
+export const CHROMATIC_NUMS    = ['1', '♯1', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7']
+export const CHROMATIC_SOLFEGE = ['Do', '♯Do', 'Re', '♭Mi', 'Mi', 'Fa', '♯Fa', 'Sol', '♭La', 'La', '♭Si', 'Si']
 
 // 个别音阶里同一个音有自己的惯用名：布鲁斯音阶的"蓝调音"写作 ♭5
 const SCALE_OVERRIDES: Partial<Record<ScaleKey, Record<number, { num: string; solfege: string }>>> = {
