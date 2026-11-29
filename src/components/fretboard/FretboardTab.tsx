@@ -64,17 +64,18 @@ interface NoteCellProps {
   openSemitone: number
   keyRoot: number
   scaleIntervals: readonly number[] | null
+  scaleKey: ScaleKey
   activeCell: string | null
   className: string
   onPlay: (freqIdx: number, fret: number, cellKey: string) => void
 }
 
 // memo：指板一次渲染 ~150 个格子，点击某格只有 activeCell 相关的格子需要重渲染
-const NoteCell = memo(function NoteCell({ freqIdx, fret, openSemitone, keyRoot, scaleIntervals, activeCell, className, onPlay }: NoteCellProps) {
+const NoteCell = memo(function NoteCell({ freqIdx, fret, openSemitone, keyRoot, scaleIntervals, scaleKey, activeCell, className, onPlay }: NoteCellProps) {
   const semitone = (openSemitone + fret) % 12
   const interval = (semitone - keyRoot + 12) % 12
   const inScale = scaleIntervals === null || scaleIntervals.includes(interval)
-  const { solfege, num, isDiatonic, isRoot } = getNoteInfo(semitone, keyRoot)
+  const { solfege, num, isDiatonic, isRoot } = getNoteInfo(semitone, keyRoot, scaleKey)
   const cellKey = `${freqIdx}-${fret}`
   const isActive = activeCell === cellKey
 
@@ -286,6 +287,7 @@ export default function FretboardTab() {
                       openSemitone={str.openSemitone}
                       keyRoot={keyRoot}
                       scaleIntervals={scaleIntervals}
+                      scaleKey={scaleKey}
                       activeCell={activeCell}
                       onPlay={playNote}
                       className="flex-1 min-w-[2.5rem] h-11"
@@ -338,6 +340,7 @@ export default function FretboardTab() {
                   openSemitone={str.openSemitone}
                   keyRoot={keyRoot}
                   scaleIntervals={scaleIntervals}
+                      scaleKey={scaleKey}
                   activeCell={activeCell}
                   onPlay={playNote}
                   className="flex-1 h-10"

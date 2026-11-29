@@ -100,7 +100,7 @@ export default function FretboardNotePicker({ keyRoot, noteDuration, selected, o
                   const semitone = (str.openSemitone + fret) % 12
                   const interval = (semitone - keyRoot + 12) % 12
                   const inScale = scaleIntervals === null || scaleIntervals.includes(interval)
-                  const { solfege, num, isDiatonic, isRoot } = getNoteInfo(semitone, keyRoot)
+                  const { solfege, num, isDiatonic, isRoot } = getNoteInfo(semitone, keyRoot, scaleKey)
                   const cellKey = `${str.strIdx}-${fret}`
                   const isFlash   = activeCell === cellKey
                   const isPicked  = selected?.string === str.strIdx && selected?.fret === fret

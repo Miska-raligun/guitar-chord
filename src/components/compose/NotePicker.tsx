@@ -2,9 +2,11 @@ import { useState } from 'react'
 import type { MelodyNote } from '../../types/audio'
 import { ROOTS } from '../../utils/dbUtils'
 import FretboardNotePicker from './FretboardNotePicker'
+import { CHROMATIC_NUMS, CHROMATIC_SOLFEGE } from '../../utils/fretboardUtils'
 
-const SOLFEGE = ['1', '♯1', '2', '♯2', '3', '4', '♯4', '5', '♯5', '6', '♯6', '7']
-const SOLFEGE_NAME = ['Do', '♯Do', 'Re', '♯Re', 'Mi', 'Fa', '♯Fa', 'Sol', '♯Sol', 'La', '♯La', 'Si']
+// 级数写法与指板页统一（♭2 ♭3 ♯4 ♭6 ♭7）
+const SOLFEGE = CHROMATIC_NUMS
+const SOLFEGE_NAME = CHROMATIC_SOLFEGE
 
 interface Props {
   keyRoot: number

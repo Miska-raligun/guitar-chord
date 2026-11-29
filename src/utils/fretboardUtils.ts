@@ -18,16 +18,22 @@ export const NUMS    = ['1',  '2',  '3',  '4',  '5',   '6',  '7' ]
 export const SINGLE_DOTS = new Set([3, 5, 7, 9, 15, 17, 19, 21])
 export const DOUBLE_DOTS = new Set([12, 24])
 
+// ─── 级数命名 ─────────────────────────────────────────────────
+// 调外音的惯用写法：♭2 ♭3 ♯4 ♭6 ♭7（与流行/爵士和声里 ♭III、♭VI、♭VII 等借用和弦一致），
+// 而不是一律写成升号（♯2 ♯5 ♯6 这类写法会把小调、布鲁斯里的 ♭3、♭7 拼错）。
+export const CHROMATIC_NUMS    = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7']
+export const CHROMATIC_SOLFEGE = ['Do', '♭Re', 'Re', '♭Mi', 'Mi', 'Fa', '♯Fa', 'Sol', '♭La', 'La', '♭Si', 'Si']
+
+// 个别音阶里同一个音有自己的惯用名：布鲁斯音阶的"蓝调音"写作 ♭5
+const SCALE_OVERRIDES: Partial<Record<ScaleKey, Record<number, { num: string; solfege: string }>>> = {
+  blues: { 6: { num: '♭5', solfege: '♭Sol' } },
+}
+
 // ─── 工具 ─────────────────────────────────────────────────────
-export function getNoteInfo(semitone: number, keyRoot: number) {
-  const interval = (semitone - keyRoot + 12) % 12
-  const dIdx = MAJOR_INTERVALS.indexOf(interval)
-  if (dIdx !== -1) {
-    return { solfege: SOLFEGE[dIdx], num: NUMS[dIdx], isDiatonic: true, isRoot: interval === 0 }
-  }
-  let lowerIdx = 0
-  for (let i = MAJOR_INTERVALS.length - 1; i >= 0; i--) {
-    if (MAJOR_INTERVALS[i] < interval) { lowerIdx = i; break }
-  }
-  return { solfege: '♯' + SOLFEGE[lowerIdx], num: '♯' + NUMS[lowerIdx], isDiatonic: false, isRoot: false }
+export function getNoteInfo(semitone: number, keyRoot: number, scaleKey: ScaleKey = 'all') {
+  const interval = ((semitone - keyRoot) % 12 + 12) % 12
+  const isDiatonic = MAJOR_INTERVALS.includes(interval)
+  const name = SCALE_OVERRIDES[scaleKey]?.[interval]
+    ?? { num: CHROMATIC_NUMS[interval], solfege: CHROMATIC_SOLFEGE[interval] }
+  return { ...name, isDiatonic, isRoot: interval === 0 }
 }
