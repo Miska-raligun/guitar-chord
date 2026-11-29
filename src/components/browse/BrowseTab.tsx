@@ -12,6 +12,8 @@ import ArpeggioPlayer from './ArpeggioPlayer'
 import CustomPatternEditor from './CustomPatternEditor'
 import ChordDiagram from '../chord/ChordDiagram'
 import ChordLabel from '../chord/ChordLabel'
+import ChordTones from '../chord/ChordTones'
+import ChordSearch from './ChordSearch'
 import type { ArpeggioPattern, CustomConfig, TimeSig, CustomStepKind } from '../../types/audio'
 
 const DEFAULT_CUSTOM_STEPS: CustomStepKind[] = ['根', '3', '12', '3']
@@ -102,6 +104,10 @@ export default function BrowseTab() {
     <div className="mx-auto max-w-6xl grid gap-5 px-4 py-5 md:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] md:gap-8 md:py-8">
       {/* 选择器 */}
       <section className="space-y-5">
+        <ChordSearch
+          currentRoot={selectedRoot}
+          onSelect={(root, suffix) => { setSelectedRoot(root); setSelectedSuffix(suffix) }}
+        />
         <div>
           <div className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-2">根音</div>
           <RootSelector selected={selectedRoot} onChange={setSelectedRoot} />
@@ -119,6 +125,7 @@ export default function BrowseTab() {
           {currentPosition ? (
             <div className="relative flex flex-col items-center gap-4">
               <ChordLabel root={selectedRoot} suffix={selectedSuffix} />
+              <ChordTones root={selectedRoot} suffix={selectedSuffix} />
               <ChordDiagram
                 position={currentPosition}
                 activeString={arpeggioState.activeString}
@@ -138,8 +145,10 @@ export default function BrowseTab() {
               </button>
             </div>
           ) : (
-            <div className="relative text-center text-zinc-500 py-16 text-sm">
-              该和弦暂无指法数据
+            <div className="relative flex flex-col items-center gap-4 py-8">
+              <ChordLabel root={selectedRoot} suffix={selectedSuffix} />
+              <ChordTones root={selectedRoot} suffix={selectedSuffix} />
+              <div className="text-center text-zinc-500 text-sm">该和弦暂无指法数据</div>
             </div>
           )}
         </div>

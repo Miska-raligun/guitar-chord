@@ -242,3 +242,6 @@ export function IconWave({ className = 'w-4 h-4' }: IconProps) {
 export function IconBarRemove({ className = 'w-4 h-4' }: IconProps) {
   return <Stroke className={className}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M9 12h6" /></Stroke>
 }
+export function IconSearch({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Stroke>
+}

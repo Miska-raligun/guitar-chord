@@ -1,4 +1,4 @@
-import type { ChordPosition } from '../types/chord'
+import { absoluteFret, type ChordPosition } from '../types/chord'
 import type { ChordSlot, MelodyNote, SequencerState, TimeSig } from '../types/audio'
 import { getMasterSlotsPerBar, getChordMasterDuration } from './sequencerUtils'
 
@@ -29,10 +29,7 @@ function fingeringCols(pos: ChordPosition | null, strum: 'D' | 'U' | 'X' | null)
   if (strum === 'X') return Array(6).fill(null)   // 闷音列用 x 单独标
   const disp: (number | null)[] = []
   for (let i = 5; i >= 0; i--) {
-    const f = pos.frets[i]
-    // 生成型和弦存的是相对品位，配合 baseFret 还原绝对品位
-    const abs = f === -1 ? null : (f === 0 ? 0 : f + (pos.baseFret > 1 ? pos.baseFret - 1 : 0))
-    disp.push(abs)
+    disp.push(absoluteFret(pos, i))
   }
   return disp
 }

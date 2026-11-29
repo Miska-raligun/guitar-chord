@@ -4,6 +4,7 @@ import {
   cellToMasterSlot, getStepsPerBar, resplitBarMelody, getFreq,
 } from './sequencerUtils'
 import type { MelodyNote } from '../types/audio'
+import type { GuitarDb } from '../types/chord'
 
 describe('网格换算', () => {
   it('各拍号的主网格槽数', () => {
@@ -82,5 +83,33 @@ describe('resplitBarMelody（细分小节保留旋律）', () => {
     const out = resplitBarMelody([Array(16).fill(null)], [16], 8, 2)
     expect(out).toHaveLength(8)
     out.forEach(row => expect(row).toHaveLength(16))
+  })
+})
+
+describe('getFreq 与 chords-db 的音高一致', () => {
+  // chords-db 的 frets 相对 baseFret；曾经被当成绝对品位，导致约一半的高把位指法音高偏低
+  it('所有 db 指法发出的音与 db 标注的 midi 相同', async () => {
+    const { default: guitarDb } = await import('@tombatossals/chords-db/lib/guitar.json')
+    const db = guitarDb as unknown as GuitarDb
+    const bad: string[] = []
+    for (const entries of Object.values(db.chords)) {
+      for (const e of entries) {
+        for (const p of e.positions) {
+          const got = [0, 1, 2, 3, 4, 5]
+            .map(s => getFreq(p, s))
+            .filter((f): f is number => f !== null)
+            .map(f => Math.round(12 * Math.log2(f / 440) + 69))
+          const want = (p as { midi: number[] }).midi
+          if (got.join() !== want.join()) bad.push(`${e.key}${e.suffix} ${p.frets}@${p.baseFret}`)
+        }
+      }
+    }
+    expect(bad).toEqual([])
+  })
+
+  it('C 大三和弦第 5 品把位是 G C E C', () => {
+    const pos = { frets: [-1, -1, 1, 1, 1, 4], fingers: [0, 0, 1, 1, 1, 4], baseFret: 5, barres: [1] }
+    const notes = [2, 3, 4, 5].map(s => Math.round(12 * Math.log2(getFreq(pos, s)! / 440) + 69))
+    expect(notes).toEqual([55, 60, 64, 72])
   })
 })

@@ -1,4 +1,4 @@
-import { OPEN_STRING_FREQS } from '../types/chord'
+import { OPEN_STRING_FREQS, absoluteFret } from '../types/chord'
 import type { ChordPosition } from '../types/chord'
 import type { ChordSlot, MelodyNote, SequencerState, TimeSig } from '../types/audio'
 
@@ -84,8 +84,8 @@ export function getFreq(pos: ChordPosition, strIdx: number): number | null {
     const note = m[strIdx]
     return note < 0 ? null : 440 * Math.pow(2, (note - 69) / 12)
   }
-  const fret = pos.frets[strIdx]
-  if (fret === -1) return null
+  const fret = absoluteFret(pos, strIdx)
+  if (fret === null) return null
   return OPEN_STRING_FREQS[strIdx] * Math.pow(2, fret / 12)
 }
 

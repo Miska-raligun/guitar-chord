@@ -81,6 +81,11 @@
   filter: drop-shadow(0 0 1.5px rgba(255, 107, 31, 0.8));
 }
 .chord-diagram svg circle[fill='transparent'] { stroke: #b4b4c8; }
+/* 横按（barre）是填充 #444 的 rect */
+.chord-diagram svg rect[fill='#444'] {
+  fill: #ff6b1f;
+  filter: drop-shadow(0 0 1.5px rgba(255, 107, 31, 0.8));
+}
 .chord-diagram svg [fill='#555'] { fill: #ff8c42; }
 
 @layer utilities {
