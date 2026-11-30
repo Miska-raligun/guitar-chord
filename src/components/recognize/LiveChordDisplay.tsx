@@ -39,7 +39,7 @@ export default function LiveChordDisplay({ match, positionIndex, onPositionIndex
       <ChordLabel root={match.root} suffix={match.suffix} confidence={match.confidence} />
       {currentPosition ? (
         <>
-          <ChordDiagram position={currentPosition} />
+          <ChordDiagram position={currentPosition} chord={{ root: match.root, suffix: match.suffix }} />
           <PositionSelector total={positions.length} current={safeIndex} onChange={onPositionIndexChange} />
           <div className="flex gap-2">
             <button

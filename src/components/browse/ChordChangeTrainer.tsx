@@ -244,7 +244,7 @@ export default function ChordChangeTrainer({ list, onListChange, open, onOpenCha
                 {unlimited ? `已练 ${fmtTime(display)}` : `剩余 ${display} 秒`}
               </div>
               <div className="text-4xl font-bold text-amber-400">{chordName(active)}</div>
-              {activeEntry?.positions[0] && <ChordDiagram position={activeEntry.positions[0]} lite />}
+              {activeEntry?.positions[0] && <ChordDiagram position={activeEntry.positions[0]} lite chord={active} />}
               <button
                 onClick={() => stop(true)}
                 className="px-4 py-1.5 rounded-lg bg-amber-500 text-zinc-950 text-xs font-semibold hover:bg-amber-400"
