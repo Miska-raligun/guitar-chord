@@ -136,3 +136,6 @@
   50%      { height: 100%; }
 }
 .eq-bar { height: 25%; animation: eqBar 0.7s ease-in-out infinite; }
+
+/* 指法图下方显示构成音时，隐藏原本的空弦音名（E2 A2 …） */
+.chord-diagram.hide-tuning svg text[font-size='0.3rem'] { display: none; }

@@ -275,3 +275,29 @@ export function searchChords(
   }
   return out.slice(0, limit)
 }
+
+// ── 指法上每根弦的音 ─────────────────────────────────────────────────────────
+
+export interface StringTone {
+  name: string      // 乐理拼写，如 "F#"
+  degree: string    // 级数，如 "b3"；和弦外的音为 ""
+  isRoot: boolean
+  inChord: boolean
+}
+
+/**
+ * 每根弦（0=低音E … 5=高音e）实际发出的音在这个和弦里的身份。
+ * midis[i] 为该弦的 MIDI 音高，null = 闷弦。和弦外的音（个别错误指法、斜线和弦的外低音）
+ * 仍给出音名，degree 为空或"低音"。
+ */
+export function stringTones(root: string, suffix: string, midis: (number | null)[]): (StringTone | null)[] {
+  const sp = chordTones(root, suffix)
+  return midis.map(m => {
+    if (m === null) return null
+    const pc = ((m % 12) + 12) % 12
+    const t = sp?.tones.find(x => x.pc === pc)
+    if (t) return { name: t.name, degree: t.degree, isRoot: t.degree === '1', inChord: true }
+    if (sp?.bass && sp.bass.pc === pc) return { name: sp.bass.name, degree: '低音', isRoot: false, inChord: true }
+    return { name: SIMPLE_NAMES[pc], degree: '', isRoot: false, inChord: false }
+  })
+}

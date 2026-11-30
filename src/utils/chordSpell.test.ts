@@ -6,7 +6,7 @@ import { getFreq } from './sequencerUtils'
 import { CHORD_SUFFIXES, getChordEntry } from '../data/chordDb'
 import { CHORD_FIXES } from '../data/chordFixes'
 import {
-  CHORD_FORMULAS, chordTones, spell, parseRoot, resolveSuffix, searchChords, chordDisplayName,
+  CHORD_FORMULAS, chordTones, spell, parseRoot, resolveSuffix, searchChords, chordDisplayName, stringTones,
 } from './chordSpell'
 
 const db = guitarDb as unknown as GuitarDb
@@ -142,5 +142,23 @@ describe('search', () => {
     expect(chordDisplayName('A', 'minor')).toBe('Am')
     expect(chordDisplayName('C', 'major')).toBe('C')
     expect(chordDisplayName('C', 'm/B')).toBe('Cm/B')
+  })
+})
+
+describe('stringTones', () => {
+  it('C 开放和弦 x32010 每根弦的音与级数', () => {
+    const r = stringTones('C', 'major', [null, 48, 52, 55, 60, 64])
+    expect(r.map(t => t && `${t.name}:${t.degree}`)).toEqual([null, 'C:1', 'E:3', 'G:5', 'C:1', 'E:3'])
+    expect(r[1]!.isRoot).toBe(true)
+  })
+
+  it('按调内拼写：E♭m 的 G♭ 不写成 F#', () => {
+    const r = stringTones('Eb', 'minor', [null, 51, 58, 63, 66, 70])
+    expect(r.map(t => t?.name ?? null)).toEqual([null, 'Eb', 'Bb', 'Eb', 'Gb', 'Bb'])
+  })
+
+  it('斜线和弦的外低音标为低音，和弦外的音标为非和弦音', () => {
+    expect(stringTones('C', '/F', [41])[0]).toMatchObject({ name: 'F', degree: '低音', inChord: true })
+    expect(stringTones('C', 'major', [49])[0]).toMatchObject({ name: 'C#', degree: '', inChord: false })
   })
 })

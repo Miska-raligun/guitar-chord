@@ -14,6 +14,8 @@ import ChordDiagram from '../chord/ChordDiagram'
 import ChordLabel from '../chord/ChordLabel'
 import ChordTones from '../chord/ChordTones'
 import ChordSearch from './ChordSearch'
+import { stringTones } from '../../utils/chordSpell'
+import { getFreq } from '../../utils/sequencerUtils'
 import type { ArpeggioPattern, CustomConfig, TimeSig, CustomStepKind } from '../../types/audio'
 
 const DEFAULT_CUSTOM_STEPS: CustomStepKind[] = ['根', '3', '12', '3']
@@ -131,6 +133,10 @@ export default function BrowseTab() {
                 activeString={arpeggioState.activeString}
                 strumFlash={arpeggioState.isStrumBeat}
                 size={220}
+                tones={stringTones(selectedRoot, selectedSuffix, [0, 1, 2, 3, 4, 5].map(si => {
+                  const f = getFreq(currentPosition, si)
+                  return f === null ? null : Math.round(12 * Math.log2(f / 440) + 69)
+                }))}
               />
               <PositionSelector
                 total={positions.length}
