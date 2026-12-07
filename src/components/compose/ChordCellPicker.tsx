@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import RootSelector from '../browse/RootSelector'
 import SuffixSelector from '../browse/SuffixSelector'
+import ChordSearch from '../browse/ChordSearch'
+import { chordDisplayName } from '../../utils/chordSpell'
 import type { ChordSlot, TimeSig } from '../../types/audio'
 import { useChordDb } from '../../hooks/useChordDb'
 import { STRUM_PRESETS, eighthsPerBar, buildPatternSlots } from '../../data/strumPatterns'
@@ -61,6 +63,12 @@ export default function ChordCellPicker({ slot, isStrum, timeSig, keyRoot, onSel
     commit(root, s, noteValue, strumDir)
   }
 
+  function handleSearch(r: string, s: string) {
+    setRoot(r)
+    setSuffix(s)
+    commit(r, s, noteValue, strumDir)
+  }
+
   function handleNoteValue(nv: 1|2|4|8|16) {
     setNoteValue(nv)
     commit(root, suffix, nv, strumDir)
@@ -78,7 +86,7 @@ export default function ChordCellPicker({ slot, isStrum, timeSig, keyRoot, onSel
             选择和弦
             {root && suffix && (
               <span className="ml-2 text-amber-400 normal-case font-semibold">
-                {root} {suffix !== 'major' ? suffix : ''}
+                {chordDisplayName(root, suffix)}
               </span>
             )}
           </span>
@@ -91,6 +99,10 @@ export default function ChordCellPicker({ slot, isStrum, timeSig, keyRoot, onSel
             </button>
             <button onClick={onClose} className="py-2 px-3 rounded-lg text-zinc-400 text-sm hover:text-zinc-200 hover:bg-zinc-800">确定</button>
           </div>
+        </div>
+
+        <div className="mb-3">
+          <ChordSearch currentRoot={root} onSelect={handleSearch} shortcut={false} placeholder="搜索和弦，如 Am7、G/B、C大七" />
         </div>
 
         {/* 调内和弦快捷行：级数标注 + 常接建议（琥珀色边框） */}

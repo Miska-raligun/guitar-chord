@@ -7,6 +7,9 @@ import { IconSearch, IconX } from '../ui/icons'
 interface Props {
   currentRoot: string
   onSelect: (root: string, suffix: string) => void
+  /** 是否响应全局 "/" 快捷键（同一时刻只该有一个搜索框响应） */
+  shortcut?: boolean
+  placeholder?: string
 }
 
 const EXAMPLES = ['Am7', 'F#m7b5', 'G/B', 'Cmaj9', '大七']
@@ -14,7 +17,7 @@ const exists = (root: string, suffix: string) => !!getChordEntry(root, suffix)
 
 // 和弦检索：支持 Am7、Bbmaj7、F#m7b5、G/B、CΔ7、Cø、C大七，只输类型时沿用当前根音。
 // 按 "/" 聚焦，↑↓ 选择，回车确定，Esc 关闭。
-export default function ChordSearch({ currentRoot, onSelect }: Props) {
+export default function ChordSearch({ currentRoot, onSelect, shortcut = true, placeholder = '搜索和弦，如 Am7、F#m7b5、G/B、C大七' }: Props) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -30,6 +33,7 @@ export default function ChordSearch({ currentRoot, onSelect }: Props) {
 
   // "/" 快捷聚焦（和弦页可见、且不在输入框里时）
   useEffect(() => {
+    if (!shortcut) return
     function onKey(e: KeyboardEvent) {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
       const t = e.target as HTMLElement | null
@@ -40,7 +44,7 @@ export default function ChordSearch({ currentRoot, onSelect }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [shortcut])
 
   // 点外部关闭
   useEffect(() => {
@@ -82,7 +86,7 @@ export default function ChordSearch({ currentRoot, onSelect }: Props) {
           onChange={e => { setQuery(e.target.value); setActive(0); setOpen(true) }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          placeholder="搜索和弦，如 Am7、F#m7b5、G/B、C大七"
+          placeholder={placeholder}
           role="combobox"
           aria-expanded={showPanel}
           aria-controls={listId}
@@ -98,13 +102,13 @@ export default function ChordSearch({ currentRoot, onSelect }: Props) {
           <button onClick={() => { setQuery(''); inputRef.current?.focus() }} aria-label="清除" className="text-zinc-500 hover:text-zinc-200">
             <IconX className="w-4 h-4" />
           </button>
-        ) : (
+        ) : shortcut && (
           <kbd className="hidden md:inline-grid place-items-center h-5 min-w-5 px-1 rounded-md border border-white/10 text-[10px] text-zinc-500">/</kbd>
         )}
       </div>
 
       {showPanel && (
-        <div className="popover-enter absolute inset-x-0 top-full mt-2 rounded-2xl glass p-1.5 shadow-2xl shadow-black/60">
+        <div className="popover-enter absolute inset-x-0 top-full mt-2 rounded-2xl glass !bg-zinc-900 p-1.5 shadow-2xl shadow-black/60">
           {results.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="搜索结果">
               {results.map((r, i) => {
