@@ -13,6 +13,7 @@ import {
   makeEmptyChords, makeEmptyMelody, resplitBarMelody,
 } from '../utils/sequencerUtils'
 import type { PatternStep } from '../utils/sequencerUtils'
+import { normShift, transposeSlots, transposeMelody } from '../utils/transpose'
 
 // 兼容旧导入路径：网格换算函数历史上从本文件导出
 export {
@@ -74,7 +75,7 @@ export function useSequencer() {
   const [loopRange, setLoopRangeState] = useState<LoopRange | null>(null)  // A-B 区间循环
   const [rampOn,    setRampOnState]    = useState(false)         // 变速练习
 
-  const { getChordEntry } = useChordDb()
+  const { getChordEntry, suffixes } = useChordDb()
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const nextTimeRef = useRef(0)
@@ -527,26 +528,19 @@ export function useSequencer() {
     })
   }, [])
 
-  const ROOTS = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'] as const
   const transpose = useCallback((semitones: number) => {
+    if (normShift(semitones) === 0) return
     setState(s => {
       pushHistory(s)
-      const shift = ((semitones % 12) + 12) % 12
-      const chords = s.chords.map(slot => {
-        if (!slot.root) return slot
-        const idx = ROOTS.indexOf(slot.root as typeof ROOTS[number])
-        return { ...slot, root: ROOTS[(idx + shift) % 12] }
-      })
-      const melody = s.melody.map(bar =>
-        bar.map(note => note ? { ...note, semitone: (note.semitone + shift) % 12 } : null)
-      )
-      const keyRoot = (s.keyRoot + shift) % 12
+      const exists = (r: string, suf: string) => !!getChordEntry(r, suf)
+      const chords = transposeSlots(s.chords, semitones, exists, suffixes)
+      const melody = transposeMelody(s.melody, semitones)
+      const keyRoot = (s.keyRoot + normShift(semitones)) % 12
       chordsRef.current = chords
       melodyRef.current = melody
       return { ...s, chords, melody, keyRoot }
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [getChordEntry, suffixes])
 
   const clearAll = useCallback(() => {
     stop()

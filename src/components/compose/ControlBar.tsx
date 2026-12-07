@@ -8,10 +8,11 @@ import { ROOTS } from '../../utils/dbUtils'
 import { useChordDb } from '../../hooks/useChordDb'
 import {
   IconShare, IconMetronome, IconMidi, IconUndo, IconRedo, IconMore, IconTarget,
-  IconMinus, IconPlus, IconFileText, IconWave, IconUpload, IconChevronDown,
+  IconMinus, IconPlus, IconFileText, IconWave, IconUpload, IconChevronDown, IconTranspose,
 } from '../ui/icons'
 import Popover from '../ui/Popover'
 import TabViewModal from './TabViewModal'
+import TransposePanel from './TransposePanel'
 import type { SequencerState, TimeSig, ChordSlot, MelodyNote } from '../../types/audio'
 import type { useMetronome } from '../../hooks/useMetronome'
 import type { LoopRange } from '../../hooks/useSequencer'
@@ -185,6 +186,15 @@ export default function ControlBar({
             </select>
           </label>
 
+          <Popover label="转调" triggerClassName="tool-btn gap-1 shrink-0" panelClassName="w-80" trigger={<><IconTranspose className="w-3.5 h-3.5" />转调</>}>
+            {close => (
+              <TransposePanel
+                state={state} setKeyRoot={setKeyRoot} setCapo={setCapo} transpose={transpose}
+                onDone={msg => { close(); showToast(msg) }}
+              />
+            )}
+          </Popover>
+
           <label className="tool-btn gap-1 shrink-0">
             <span className="text-zinc-500">Capo</span>
             <select value={capo} onChange={e => setCapo(Number(e.target.value))} aria-label="变调夹品位" className={selectCls}>
@@ -343,18 +353,6 @@ export default function ControlBar({
           <Popover label="更多" align="right" triggerClassName="tool-btn px-0 w-9" trigger={<IconMore />}>
             {close => (
               <div>
-                <div className="menu-label">移调（和弦与旋律一起）</div>
-                <div className="grid grid-cols-5 gap-1 px-1.5 pb-1.5">
-                  {[-5, -4, -3, -2, -1, +1, +2, +3, +4, +5].map(n => (
-                    <button
-                      key={n}
-                      onClick={() => transpose(n)}
-                      title={`移调 ${n > 0 ? '+' : ''}${n} 半音`}
-                      className="h-8 rounded-lg text-xs font-mono bg-white/[0.04] text-zinc-300 hover:bg-amber-500/20 hover:text-amber-300"
-                    >{n > 0 ? `+${n}` : n}</button>
-                  ))}
-                </div>
-                <div className="my-1 h-px bg-white/[0.06]" />
                 <div className="menu-label">导出与分享</div>
                 <button className="menu-item" onClick={() => { close(); handleShare() }}>
                   <IconShare className="w-4 h-4 text-fuchsia-400" />复制分享链接

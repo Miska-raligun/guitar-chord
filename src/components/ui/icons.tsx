@@ -245,3 +245,6 @@ export function IconBarRemove({ className = 'w-4 h-4' }: IconProps) {
 export function IconSearch({ className = 'w-4 h-4' }: IconProps) {
   return <Stroke className={className}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Stroke>
 }
+export function IconTranspose({ className = 'w-4 h-4' }: IconProps) {
+  return <Stroke className={className}><path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4" /></Stroke>
+}

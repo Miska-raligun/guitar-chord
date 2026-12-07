@@ -23,14 +23,17 @@ export default function Popover({ trigger, label, align = 'left', triggerClassNa
   useLayoutEffect(() => {
     if (!open || !panelRef.current) return
     const margin = 8
-    const r = panelRef.current.getBoundingClientRect()
-    const base = r.left - shift
-    const right = base + r.width
+    // 用 offsetWidth：入场动画的 scale 会让 getBoundingClientRect 量小
+    const el = panelRef.current
+    const r = el.getBoundingClientRect()
+    const right0 = align === 'right' ? r.right - shift : r.left - shift + el.offsetWidth
+    const base = right0 - el.offsetWidth
+    const right = right0
     let next = 0
     if (right > window.innerWidth - margin) next = window.innerWidth - margin - right
     if (base + next < margin) next = margin - base
     if (next !== shift) setShift(next)
-  }, [open, shift])
+  }, [open, shift, align])
 
   useEffect(() => {
     if (!open) return
@@ -63,7 +66,7 @@ export default function Popover({ trigger, label, align = 'left', triggerClassNa
           ref={panelRef}
           role="menu"
           style={{ translate: `${shift}px 0` }}
-          className={`popover-enter absolute top-full mt-2 z-40 max-w-[calc(100vw-2rem)] rounded-2xl glass p-1.5 shadow-2xl shadow-black/60 ${
+          className={`popover-enter absolute top-full mt-2 z-40 max-w-[calc(100vw-2rem)] rounded-2xl glass !bg-zinc-900 p-1.5 shadow-2xl shadow-black/60 ${
             align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           } ${panelClassName}`}
         >
