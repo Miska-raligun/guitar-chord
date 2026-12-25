@@ -1,6 +1,15 @@
 # 吉他和弦练习
 
+**🎸 在线体验：[guitar.anonfs.site](https://guitar.anonfs.site)** — 打开就能练，不用安装。
+
+[![PWA](https://img.shields.io/badge/PWA-可离线使用-blue)](https://guitar.anonfs.site)
+[![TypeScript](https://img.shields.io/badge/TypeScript-React-3178c6)](https://github.com/Miska-raligun/guitar-chord)
+[![Stars](https://img.shields.io/github/stars/Miska-raligun/guitar-chord?style=social)](https://github.com/Miska-raligun/guitar-chord)
+
+[English](README.en.md) · 姊妹工具：[gp-maker](https://github.com/Miska-raligun/gp-maker)（音频转 Guitar Pro 谱）
+
 一个运行在浏览器里的吉他工具集，无需安装、无需后端、支持离线使用（PWA）。
+对着麦克风扫一下弦，它告诉你这是什么和弦；想练换和弦、看指板、编一段进行，一个页面全搞定。
 
 ## 功能
 
