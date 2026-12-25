@@ -7,7 +7,7 @@
 A guitar toolkit that runs entirely in your browser. No install, no backend, works offline (PWA).
 Strum into your microphone and it tells you the chord; practice chord changes, explore the fretboard, and arrange progressions — all on one page.
 
-![Chord browser](docs/screenshots/guitar-browse.png)
+![Chord browser](docs/screenshots/guitar-browse.jpg)
 
 ## Features
 

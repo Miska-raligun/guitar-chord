@@ -11,11 +11,11 @@
 一个运行在浏览器里的吉他工具集，无需安装、无需后端、支持离线使用（PWA）。
 对着麦克风扫一下弦，它告诉你这是什么和弦；想练换和弦、看指板、编一段进行，一个页面全搞定。
 
-![和弦浏览](docs/screenshots/guitar-browse.png)
+![和弦浏览](docs/screenshots/guitar-browse.jpg)
 
 | 指板探索 | 编曲台 |
 |---|---|
-| ![指板探索](docs/screenshots/guitar-fretboard.png) | ![编曲台](docs/screenshots/guitar-compose.png) |
+| ![指板探索](docs/screenshots/guitar-fretboard.jpg) | ![编曲台](docs/screenshots/guitar-compose.jpg) |
 
 ## 功能
 
